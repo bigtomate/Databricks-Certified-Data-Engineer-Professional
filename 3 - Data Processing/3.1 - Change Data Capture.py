@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
@@ -31,7 +35,7 @@ window = Window.partitionBy("customer_id").orderBy(F.col("row_time").desc())
 
 ranked_df = (customers_df.withColumn("rank", F.rank().over(window))
                           .filter("rank == 1")
-                          .drop("rank"))
+                          .drop("rank")) # drop it at the end, as it rank is no longer needed
 display(ranked_df)
 
 # COMMAND ----------
@@ -98,11 +102,11 @@ query = (spark.readStream
                   .filter("topic = 'customers'")
                   .select(F.from_json(F.col("value").cast("string"), schema).alias("v"))
                   .select("v.*")
-                  .join(F.broadcast(df_country_lookup), F.col("country_code") == F.col("code") , "inner")
+                  .join(F.broadcast(df_country_lookup), F.col("country_code") == F.col("code") , "inner") # here join the country code with the country lookup dataframe, country look df is small enough to be sent to all executer nodes in the cluster
                .writeStream
                   .foreachBatch(batch_upsert)
                   .option("checkpointLocation", f"{bookstore.checkpoint_path}/customers_silver")
-                  .trigger(availableNow=True)
+                  .trigger(availableNow=True) # available now batch to process all records
                   .start()
           )
 
@@ -111,7 +115,7 @@ query.awaitTermination()
 # COMMAND ----------
 
 count = spark.table("customers_silver").count()
-expected_count = spark.table("customers_silver").select("customer_id").distinct().count()
+expected_count = spark.table("customers_silver").select("customer_id").distinct().count() # check the customer id is unique in the silver table
 
 assert count == expected_count, "Unit test failed"
 print("Unit test passed")

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
@@ -42,7 +46,7 @@ deduped_df = (spark.readStream
                    .select(F.from_json(F.col("value").cast("string"), json_schema).alias("v"))
                    .select("v.*")
                    .withWatermark("order_timestamp", "30 seconds")
-                   .dropDuplicates(["order_id", "order_timestamp"]))
+                   .dropDuplicates(["order_id", "order_timestamp"])) # same order id different timestamp won't be removed
 
 # COMMAND ----------
 

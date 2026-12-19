@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
@@ -36,7 +40,7 @@ bookstore.process_customers_silver()
 
 # MAGIC %sql
 # MAGIC SELECT * 
-# MAGIC FROM table_changes("customers_silver", 2)
+# MAGIC FROM table_changes("customers_silver", 2) -- 2 is here the version number
 
 # COMMAND ----------
 
@@ -49,8 +53,16 @@ bookstore.process_customers_silver()
 
 cdf_df = (spark.readStream
                .format("delta")
-               .option("readChangeData", True)
+               .option("readChangeData", True) 
                .option("startingVersion", 2)
                .table("customers_silver"))
 
 display(cdf_df, checkpointLocation = f"{bookstore.checkpoint_path}/tmp/cdf_{time.time()}")
+
+# COMMAND ----------
+
+dbutils.fs.ls("dbfs:/Workspace/bookstore_eng_pro.db")
+
+# COMMAND ----------
+
+display(dbutils.fs.ls("/Volumes/workspace/bookstore_eng_pro/checkpoints/orders_silver/offsets"))

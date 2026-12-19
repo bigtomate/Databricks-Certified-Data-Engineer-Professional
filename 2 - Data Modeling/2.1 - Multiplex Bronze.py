@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
@@ -36,9 +40,9 @@ def process_bronze():
                         .withColumn("year_month", F.date_format("timestamp", "yyyy-MM"))
                   .writeStream
                       .option("checkpointLocation", f"{bookstore.checkpoint_path}/bronze")
-                      .option("mergeSchema", True)
+                      .option("mergeSchema", True)# merge schema option to leverage the schema evolution functionality of Autoloader
                       .partitionBy("topic", "year_month")
-                      .trigger(availableNow=True)
+                      .trigger(availableNow=True) # availableNow trigger option, Our query executed in a batch mode.
                       .table("bronze"))
     
     query.awaitTermination()

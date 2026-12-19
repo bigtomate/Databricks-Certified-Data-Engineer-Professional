@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md-sandbox
 # MAGIC
 # MAGIC <div  style="text-align: center; line-height: 0; padding-top: 9px;">
@@ -102,7 +106,7 @@ process_books()
 
 # COMMAND ----------
 
-books_df = spark.read.table("books_silver").orderBy("book_id", "effective_date")
+books_df = spark.read.table("books_silver").orderBy("book_id", "effective_date") #B13 and further get the duplicate
 display(books_df)
 
 # COMMAND ----------
